@@ -53,6 +53,7 @@
   svg .small { font-size: 12.5px; fill: var(--quiet); }
   svg .title { font-size: 15px; font-weight: 650; }
   svg .arrow { stroke: var(--quiet); stroke-width: 1.6; fill: none; marker-end: url(#tip); }
+  svg .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
   svg .tipfill { fill: var(--quiet); }
   .caption { font-size: 14px; color: var(--quiet); }
   .tag { display: inline-block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
@@ -78,7 +79,7 @@ phone to the database and back, and where to look when something needs changing.
     <li><a href="#review">What happens when you grade a word</a></li>
     <li><a href="#skills">Skills and statuses</a></li>
     <li><a href="#verbs">Verbs</a></li>
-    <li><a href="#claude">How Claude uses it</a></li>
+    <li><a href="#claude">Your AI tutor: how Langbrain briefs it</a></li>
     <li><a href="#safety">Access, backups and deploys</a></li>
     <li><a href="#files">Where things live</a></li>
     <li><a href="#tasks">Everyday tasks</a></li>
@@ -186,8 +187,8 @@ Langbrain, with their own private database.</p>
   </div>
   <div class="card">
     <h3>The AI connector</h3>
-    <p>A small MCP server at <code>/api/mcp</code>. Claude uses it to see what you know, build sentences only from
-    those words, and quietly record how you did. Its teaching rules are in <code>lib/guide.ts</code>.</p>
+    <p>An MCP server at <code>/api/mcp</code> that briefs your AI chatbot: what you know, and the rules for teaching
+    you at that level. The AI then records how you did as you talk. See <a href="#claude">section 7</a>.</p>
   </div>
   <div class="card">
     <h3>Speech</h3>
@@ -248,18 +249,78 @@ or not are display settings only. They never change what is stored.</p>
 forms. <code>scripts/verbs-check.ts</code> compares the conjugations with answers written out by hand, and
 runs with every test.</p>
 
-<h2 id="claude">7. How Claude uses it</h2>
-<ol class="steps">
-  <li>At the start of a session Claude calls <code>get_frontier</code>. It gets an overview and, most importantly,
-    the teaching rules from <code>lib/guide.ts</code> plus your own saved notes.</li>
-  <li>It calls <code>get_vocabulary</code> so it builds sentences only from words you know.</li>
-  <li>It sends one short Japanese sentence at a time, waits for your answer, then gives brief feedback.</li>
-  <li>It records results silently with <code>log_results</code>, passing words as text, and can take a mistake back
-    with <code>undo_results</code>.</li>
-</ol>
-<p>The connector has 12 tools in all. Changing how Claude teaches you starts with <code>lib/guide.ts</code>
-(for everyone) or <code>set_teaching_notes</code> (your own notes, which win). Claude can hold an old copy of the
-tool list for a while, so tools must keep accepting older ways of being called.</p>
+<h2 id="claude">7. Your AI tutor: how Langbrain briefs it</h2>
+<p>This is the heart of Langbrain. On its own, an AI chatbot has no idea what you know: it guesses, uses words you
+have never met, and forgets you when the chat ends. Connect it to Langbrain and, before it says anything, it gets
+a briefing with two halves: <strong>what you know</strong> and <strong>how to teach you</strong>. As you talk, it
+reports back how you did, so the record keeps up and the next chat, with any assistant, starts from where you are.</p>
+
+<svg viewBox="0 0 720 440" role="img" aria-label="Diagram: you ask the AI to practise. The AI asks Langbrain for your level and teaching rules, then for every word you know. It sends you one short sentence built from your words, you answer, it gives brief feedback and silently records the result in Langbrain.">
+  <rect class="box" x="20" y="16" width="140" height="44" rx="10"/>
+  <text class="title" x="90" y="44" text-anchor="middle">You</text>
+  <rect class="hub" x="290" y="16" width="140" height="44" rx="10"/>
+  <text class="title" x="360" y="44" text-anchor="middle">AI chatbot</text>
+  <rect class="box" x="560" y="16" width="140" height="44" rx="10"/>
+  <text class="title" x="630" y="44" text-anchor="middle">Langbrain</text>
+  <path class="life" d="M90,62 L90,430 M360,62 L360,430 M630,62 L630,430"/>
+
+  <text class="small" x="225" y="92" text-anchor="middle">1 · "Let's practise Japanese"</text>
+  <path class="arrow" d="M92,100 L356,100"/>
+  <text class="small" x="495" y="130" text-anchor="middle">2 · get_frontier</text>
+  <path class="arrow" d="M362,138 L626,138"/>
+  <text class="small" x="495" y="166" text-anchor="middle">your level, the rules, your notes</text>
+  <path class="arrow" d="M628,174 L364,174"/>
+  <text class="small" x="495" y="204" text-anchor="middle">3 · get_vocabulary</text>
+  <path class="arrow" d="M362,212 L626,212"/>
+  <text class="small" x="495" y="240" text-anchor="middle">every word you know or half-know</text>
+  <path class="arrow" d="M628,248 L364,248"/>
+  <text class="small" x="225" y="286" text-anchor="middle">4 · one short sentence, only your words</text>
+  <path class="arrow" d="M358,294 L94,294"/>
+  <text class="small" x="225" y="324" text-anchor="middle">5 · your answer</text>
+  <path class="arrow" d="M92,332 L356,332"/>
+  <text class="small" x="225" y="362" text-anchor="middle">6 · right or wrong, and the meaning</text>
+  <path class="arrow" d="M358,370 L94,370"/>
+  <text class="small" x="495" y="400" text-anchor="middle">7 · log_results, silently</text>
+  <path class="arrow" d="M362,408 L626,408"/>
+</svg>
+<p class="caption">Steps 4 to 7 repeat, one sentence at a time. The record updates as you go: the words you got right
+move towards known, and the ones you missed come back sooner.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>What it tells the AI about you</h3>
+    <p><code>get_frontier</code>: how many words you know, half-know and are learning, for each skill; a sample of
+    half-known words worth reinforcing; a few new ones to introduce; your display settings (kanji, romaji, polite
+    or plain verbs). <code>get_vocabulary</code>: every word you know or half-know, so sentences can be built only
+    from those.</p>
+  </div>
+  <div class="card">
+    <h3>The rules it gives the AI</h3>
+    <p>Sent with every briefing, from <code>lib/guide.ts</code>: use only your words, with at most one new word a
+    sentence; eight words or fewer; one sentence per message, Japanese only, so read-aloud works; English only
+    after you answer; two short lines of feedback; record results without ever mentioning it. Your own notes
+    (<code>set_teaching_notes</code>, for example "more food words") are added on top and win.</p>
+  </div>
+  <div class="card">
+    <h3>Connecting it</h3>
+    <p>In Claude, add a custom connector with the address <code>https://&lt;your-site&gt;/api/mcp?key=&lt;token&gt;</code>,
+    then start a chat with "let's practise Japanese". Any assistant that supports remote MCP servers can connect
+    the same way. The connector has 12 tools in all; the server's own instructions tell the assistant to start
+    with <code>get_frontier</code>.</p>
+  </div>
+</div>
+
+<div class="rule"><strong>Still being worked on.</strong> The rules are instructions, not controls: Langbrain can
+tell the AI how to teach, but cannot make it obey. How closely it follows them depends on the AI model and changes
+between versions. Common slips are sentences that are too long, words you don't know, explanations nobody asked
+for, and comments about saving results. Today the levers are the rules in <code>lib/guide.ts</code>, your own
+notes, and starting a fresh chat when one drifts. Ideas to try next: comparing the same session across models, a
+tool that checks a sentence against your vocabulary before it is sent, and shorter, sharper rules. Write down what
+works and what doesn't in <code>docs/project-log.md</code>.</div>
+
+<p>Changing how the AI teaches starts with <code>lib/guide.ts</code> (for everyone using this copy) or
+<code>set_teaching_notes</code> (your own notes, which win). Assistants can hold an old copy of the tool list for
+a while, so tools must keep accepting older ways of being called.</p>
 
 <h2 id="safety">8. Access, backups and deploys</h2>
 <div class="grid">

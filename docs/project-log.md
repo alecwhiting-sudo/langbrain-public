@@ -146,3 +146,7 @@ Add to the bottom when something important changes.
   untriaged words already in the store move up. The tool tells the assistant to clean the list first.
   Duolingo has no export button; its word list is at duolingo.com/practice-hub/words and extensions such as
   Hemiglot or Lingo Champion download it. The README and the Triage screen explain this.
+- Open item: how closely an AI follows the teaching rules (`lib/guide.ts`) varies by model and version: sentences
+  too long, unknown words, unasked explanations, mentions of logging. The rules are instructions, not controls.
+  Ideas: compare the same session across models; a tool that checks a sentence against the learner's vocabulary
+  before it is sent; shorter, sharper rules. The guide's section 7 explains the briefing and this limit.
