@@ -1,0 +1,46 @@
+# Every night: export the whole database to the "backups" branch of this repository
+# as JSON and CSV. Each night is one commit, so any past day can be recovered.
+# Needs one repository secret: DATABASE_URL.
+name: Nightly backup
+# In this public copy it runs only when started by hand (Actions → Nightly backup → Run workflow),
+# because it commits your database to a branch anyone can read. Use it in a private repository,
+# and add the schedule back there:
+#   schedule:
+#     - cron: "17 3 * * *"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Stop early if the database address is missing
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add the DATABASE_URL secret in the repository settings."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run backup -- "$RUNNER_TEMP/backup"
+      - name: Commit to the backups branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/backup"
+          git init -q -b backups
+          git config user.name "langbrain-backup"
+          git config user.email "backup@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin backups; then git reset -q --soft FETCH_HEAD; fi
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed since the last backup."; exit 0; fi
+          git commit -q -m "Backup $(date -u +%F)"
+          git push -q origin backups

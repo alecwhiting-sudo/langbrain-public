@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langbrain: how it works</title>
+<style>
+  :root {
+    --paper: #f6f4ef; --ink: #1c1b19; --quiet: #6f6a60; --line: #dcd7cc; --card: #fffdf8;
+    --accent: #b3402e; --know: #2f6b4f; --half: #a8741a; --blue: #2f5c8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #171614; --ink: #f1ede4; --quiet: #a39d90; --line: #35322c; --card: #201f1c;
+      --accent: #f0806c; --know: #6fbf97; --half: #e0b05a; --blue: #8db4dd; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
+  .mark { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--quiet); }
+  h1 { font-size: 38px; line-height: 1.1; margin: 8px 0 10px; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; margin: 52px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 26px 0 6px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 19px; color: var(--quiet); }
+  a { color: var(--accent); }
+  code { font: 14.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card);
+    border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font: 14.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre code { border: 0; padding: 0; background: none; }
+  nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin: 26px 0; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+  nav.toc a { color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .grid .card { margin: 0; }
+  .card h3 { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 15.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 8px; }
+  .rule { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 10px 0; }
+  svg { width: 100%; height: auto; display: block; margin: 18px 0 6px; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--ink); }
+  svg .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  svg .hub { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+  svg .small { font-size: 12.5px; fill: var(--quiet); }
+  svg .title { font-size: 15px; font-weight: 650; }
+  svg .arrow { stroke: var(--quiet); stroke-width: 1.6; fill: none; marker-end: url(#tip); }
+  svg .tipfill { fill: var(--quiet); }
+  .caption { font-size: 14px; color: var(--quiet); }
+  .tag { display: inline-block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; }
+  .t-know { color: var(--know); } .t-half { color: var(--half); } .t-new { color: var(--accent); }
+  footer { margin-top: 60px; font-size: 14px; color: var(--quiet); }
+  @media (max-width: 560px) { nav.toc ol { columns: 1; } h1 { font-size: 31px; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="mark">Langbrain</div>
+<h1>How it works</h1>
+<p class="lead">A reminder of how Langbrain fits together: what each part does, how a review travels from your
+phone to the database and back, and where to look when something needs changing.</p>
+
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#idea">The idea in one paragraph</a></li>
+    <li><a href="#picture">The big picture</a></li>
+    <li><a href="#parts">The parts</a></li>
+    <li><a href="#review">What happens when you grade a word</a></li>
+    <li><a href="#skills">Skills and statuses</a></li>
+    <li><a href="#verbs">Verbs</a></li>
+    <li><a href="#claude">How Claude uses it</a></li>
+    <li><a href="#safety">Access, backups and deploys</a></li>
+    <li><a href="#files">Where things live</a></li>
+    <li><a href="#tasks">Everyday tasks</a></li>
+    <li><a href="#rules">Rules that must hold</a></li>
+  </ol>
+</nav>
+
+<h2 id="idea">1. The idea in one paragraph</h2>
+<p>Langbrain is a single, private record of the Japanese you know, half-know and are learning.
+<strong>The record is the product.</strong> The web app (Triage, Review) and AI assistants such as Claude are just
+different ways of looking at it and adding to it. They all go through the same set of rules, so a word marked
+known on your phone is known to Claude too, and nothing gets out of step.</p>
+
+<h2 id="picture">2. The big picture</h2>
+<svg viewBox="0 0 720 400" role="img" aria-label="Diagram: your phone and Claude both talk to the Langbrain app on Vercel, which talks to the Neon database. GitHub holds the code, deploys to Vercel, and takes a nightly backup of the database.">
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="tipfill"/>
+    </marker>
+  </defs>
+  <!-- users -->
+  <rect class="box" x="20" y="30" width="190" height="78" rx="12"/>
+  <text class="title" x="115" y="62" text-anchor="middle">Your phone or laptop</text>
+  <text class="small" x="115" y="84" text-anchor="middle">Home, Triage, Review screens</text>
+
+  <rect class="box" x="20" y="150" width="190" height="78" rx="12"/>
+  <text class="title" x="115" y="182" text-anchor="middle">Claude (or another AI)</text>
+  <text class="small" x="115" y="204" text-anchor="middle">custom connector</text>
+
+  <!-- app -->
+  <rect class="hub" x="270" y="60" width="200" height="150" rx="14"/>
+  <text class="title" x="370" y="92" text-anchor="middle">Langbrain app</text>
+  <text class="small" x="370" y="112" text-anchor="middle">on Vercel</text>
+  <text class="small" x="370" y="140" text-anchor="middle">screens  ·  /api</text>
+  <text class="small" x="370" y="160" text-anchor="middle">/api/mcp for AI</text>
+  <text class="small" x="370" y="186" text-anchor="middle">all rules in lib/store.ts</text>
+
+  <!-- db -->
+  <rect class="box" x="530" y="85" width="170" height="100" rx="12"/>
+  <text class="title" x="615" y="120" text-anchor="middle">Database</text>
+  <text class="small" x="615" y="142" text-anchor="middle">Neon Postgres</text>
+  <text class="small" x="615" y="162" text-anchor="middle">your words + every review</text>
+
+  <!-- github -->
+  <rect class="box" x="270" y="290" width="200" height="86" rx="12"/>
+  <text class="title" x="370" y="322" text-anchor="middle">GitHub</text>
+  <text class="small" x="370" y="344" text-anchor="middle">main: the code</text>
+  <text class="small" x="370" y="362" text-anchor="middle">backups: nightly copy</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M210,69 L268,100"/>
+  <path class="arrow" d="M210,189 L268,165"/>
+  <path class="arrow" d="M470,135 L528,135"/>
+  <path class="arrow" d="M370,288 L370,214"/>
+  <text class="small" x="360" y="256" text-anchor="end">push to main = deploy</text>
+  <path class="arrow" d="M615,187 C615,300 520,333 474,333"/>
+  <text class="small" x="566" y="250" text-anchor="end">every night</text>
+  <text class="small" x="566" y="266" text-anchor="end">copy of all tables</text>
+</svg>
+<p class="caption">Everything goes through the app. Neither your phone nor Claude talks to the database directly.</p>
+
+<h2 id="parts">3. The parts</h2>
+<div class="grid">
+  <div class="card">
+    <h3>The database</h3>
+    <p>Postgres, hosted by Neon and connected through Vercel. It holds the words, what you know of each, and a log
+    of every answer you have ever given. On your own computer the app uses a small file database instead, so it
+    runs with no setup.</p>
+  </div>
+  <div class="card">
+    <h3>The store</h3>
+    <p><code>lib/store.ts</code> is the brain: every way of reading or changing the record lives here. Screens and the
+    AI connector are thin wrappers around it, which is why they always behave the same.</p>
+  </div>
+  <div class="card">
+    <h3>Triage</h3>
+    <p>One word at a time: hear it, then Know, Half-know or New. It is a quick first sort of the built-in word
+    lists (starter words, a second batch, and your Duolingo words).</p>
+  </div>
+  <div class="card">
+    <h3>Review</h3>
+    <p>Practice in <strong>lessons</strong> of 10, 20 or 30 words. Choose the direction (<strong>JP → EN</strong>,
+    <strong>EN → JP</strong> or <strong>Both ways</strong>) and which words (<strong>All</strong>,
+    <strong>Verbs</strong>, <strong>Other words</strong>). A lesson is a fixed list, with words due (picked by the
+    FSRS scheduler) first and then up to half new ones. It never tops itself up. Tap <strong>Finish</strong> at
+    any time. The summary confirms once that every answer was saved.</p>
+  </div>
+  <div class="card">
+    <h3>The AI connector</h3>
+    <p>A small MCP server at <code>/api/mcp</code>. Claude uses it to see what you know, build sentences only from
+    those words, and quietly record how you did. Its teaching rules are in <code>lib/guide.ts</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Speech</h3>
+    <p>"Hear it" uses the voice built into your phone or computer (Kyoko on Apple devices). Nothing is
+    recorded or sent anywhere. If the voice fails to start, the screen says "No sound came out" and shows the
+    word instead. On iPhone the silent switch can mute it without any sign, so the app reminds you, and it also
+    tries asking Safari to treat its sound as media. The code is in <code>lib/speech.ts</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Progress</h3>
+    <p>Where you stand now (known, half-known, new, for hearing and for saying), and what moved today, in 7 days,
+    in 30 days and all time: the whole change to your record (Triage included), what practice moved, and how
+    much you sorted and practised, in the app and with Claude. Then a chart of known words over the last 8 weeks. All worked out by replaying the
+    answer log, so nothing extra is stored.</p>
+  </div>
+</div>
+
+<h2 id="review">4. What happens when you grade a word</h2>
+<ol class="steps">
+  <li>You start a lesson. The app makes a fixed list: due words first (oldest first), then new words to fill it,
+    at most half the lesson.</li>
+  <li>You answer and tap <strong>Forgot</strong>, <strong>Hard</strong> or <strong>Got it</strong>.</li>
+  <li>The app adds one line to the review log: which word, which skill, which grade, and when. That line is never
+    edited or deleted afterwards.</li>
+  <li>The word's current state (status and next due date) is worked out again by <em>replaying every line in
+    the log</em> for that word and skill, in order.</li>
+  <li><strong>Undo</strong> doesn't delete anything. It marks the last line as "void" and replays again, so the word
+    ends up exactly as if that answer had never been given.</li>
+</ol>
+<div class="card">
+  <p><strong>Why it's built this way:</strong> the log is the truth and the state is only a summary of it. A
+  wrong tap, a confused chatbot or a bug can always be undone cleanly, and the full history is kept for later
+  (for example, to see which words keep slipping).</p>
+</div>
+
+<h2 id="skills">5. Skills and statuses</h2>
+<p>Each word is tracked separately for each skill, because hearing a word and being able to say it are
+different things.</p>
+<table>
+  <thead><tr><th>Skill</th><th>What it means</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>listen</code></td><td>Hear the Japanese, know what it means</td><td>Triage; Review in JP → EN</td></tr>
+    <tr><td><code>speak</code></td><td>See the English, say the Japanese</td><td>Review in EN → JP</td></tr>
+    <tr><td><code>read_kana</code>, <code>read_kanji</code>, <code>write</code></td><td>Reading and writing</td><td>Not built yet</td></tr>
+  </tbody>
+</table>
+<p>For each skill a word is <span class="tag t-new">new</span>, <span class="tag t-half">half-known</span> or
+<span class="tag t-know">known</span>. Only a graded answer changes this. Simply hearing a word in a
+conversation (an "exposure") is noted but never raises a status. EN → JP only offers words you already know or
+half-know by ear.</p>
+
+<h2 id="verbs">6. Verbs</h2>
+<p>Every verb is stored once, in its polite form (食べます), along with its type: godan, ichidan, する or 来る.
+All other forms, such as plain 食べる, て-form 食べて, past 食べた and "can" 食べられる, are <em>worked out</em> by
+<code>lib/verbs.ts</code> whenever they're needed. Whether you see polite or plain, kanji or kana, and romaji
+or not are display settings only. They never change what is stored.</p>
+<p>Verbs for things that happen by themselves (晴れる, 壊れる, 届く) get no "can", "please", "want to" or "let's"
+forms. <code>scripts/verbs-check.ts</code> compares the conjugations with answers written out by hand, and
+runs with every test.</p>
+
+<h2 id="claude">7. How Claude uses it</h2>
+<ol class="steps">
+  <li>At the start of a session Claude calls <code>get_frontier</code>. It gets an overview and, most importantly,
+    the teaching rules from <code>lib/guide.ts</code> plus your own saved notes.</li>
+  <li>It calls <code>get_vocabulary</code> so it builds sentences only from words you know.</li>
+  <li>It sends one short Japanese sentence at a time, waits for your answer, then gives brief feedback.</li>
+  <li>It records results silently with <code>log_results</code>, passing words as text, and can take a mistake back
+    with <code>undo_results</code>.</li>
+</ol>
+<p>The connector has 12 tools in all. Changing how Claude teaches you starts with <code>lib/guide.ts</code>
+(for everyone) or <code>set_teaching_notes</code> (your own notes, which win). Claude can hold an old copy of the
+tool list for a while, so tools must keep accepting older ways of being called.</p>
+
+<h2 id="safety">8. Access, backups and deploys</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Access</h3>
+    <p>One long secret, <code>LANGBRAIN_TOKEN</code>, set in Vercel. Each browser signs in once with
+    <code>/login?key=…</code> and stays signed in for 90 days. Claude's connector sends the same token. Anyone holding
+    it has full access, so treat it like a password.</p>
+  </div>
+  <div class="card">
+    <h3>Backups</h3>
+    <p>Every night a GitHub Action copies every table to the <code>backups</code> branch as JSON and CSV, one commit
+    per night, so any day can be recovered. GitHub often runs it a few hours after its 03:17 UTC slot.</p>
+  </div>
+  <div class="card">
+    <h3>Deploys</h3>
+    <p>Pushing to <code>main</code> makes Vercel rebuild the live site automatically. On its first start the app
+    brings the database up to date (new columns are only ever added), so existing words and history are kept.</p>
+  </div>
+</div>
+
+<h2 id="files">9. Where things live</h2>
+<table>
+  <thead><tr><th>Path</th><th>What's there</th></tr></thead>
+  <tbody>
+    <tr><td><code>app/page.tsx</code></td><td>Home screen</td></tr>
+    <tr><td><code>app/triage/</code></td><td>Triage screen</td></tr>
+    <tr><td><code>app/review/</code></td><td>Review: lesson setup, the lesson, Finish, the saved summary</td></tr>
+    <tr><td><code>app/progress/</code></td><td>Progress page; the numbers come from <code>progressAt()</code> in the store</td></tr>
+    <tr><td><code>app/api/</code></td><td>The web API the screens call; <code>api/mcp</code> is the AI connector</td></tr>
+    <tr><td><code>lib/store.ts</code></td><td>Every rule and operation on the record</td></tr>
+    <tr><td><code>lib/db.ts</code></td><td>The only code that talks to the database; loads the built-in word lists</td></tr>
+    <tr><td><code>lib/schema.ts</code></td><td>The database tables, safe to run again and again</td></tr>
+    <tr><td><code>lib/verbs.ts</code></td><td>Verb types and conjugation</td></tr>
+    <tr><td><code>lib/guide.ts</code></td><td>How AI assistants should teach you</td></tr>
+    <tr><td><code>lib/mcp.ts</code></td><td>The AI connector's tools</td></tr>
+    <tr><td><code>lib/auth.ts</code></td><td>Sign-in with the single token</td></tr>
+    <tr><td><code>lib/speech.ts</code></td><td>"Hear it": picks a Japanese voice and works round iPhone quirks</td></tr>
+    <tr><td><code>data/</code></td><td>Built-in word lists (two hand-written, one from Duolingo)</td></tr>
+    <tr><td><code>scripts/</code></td><td>Tests, verb check, backup and restore</td></tr>
+    <tr><td><code>context/</code></td><td>Your own material: word lists, exports, notes</td></tr>
+    <tr><td><code>docs/project-log.md</code></td><td>Decisions, lessons and open items, newest at the bottom</td></tr>
+    <tr><td><code>CLAUDE.md</code></td><td>Instructions for Claude Code when working on the project</td></tr>
+  </tbody>
+</table>
+
+<h2 id="tasks">10. Everyday tasks</h2>
+<h3>Run it on your own computer</h3>
+<pre><code>npm install
+npm run dev        # then open http://localhost:3000</code></pre>
+<p>This uses a separate practice database in <code>.data/</code>, so nothing here touches your real words.</p>
+
+<h3>Check everything before a change goes live</h3>
+<pre><code>npm test           # store, AI connector and verb checks
+npx eslint .
+npm run build</code></pre>
+
+<h3>Put a change live</h3>
+<p>Commit and push to <code>main</code>. Vercel deploys in about a minute.</p>
+
+<h3>Recover from a backup</h3>
+<pre><code>git fetch origin backups
+git worktree add ../langbrain-backup origin/backups   # a copy of the latest backup
+DATABASE_URL=… npm run restore -- ../langbrain-backup --yes</code></pre>
+<p>This <strong>replaces</strong> everything in the database with the backup, which is why it asks for
+<code>--yes</code>.</p>
+
+<h3>Add a batch of words</h3>
+<p>Add a list in <code>data/</code> and raise <code>SEED_VERSION</code> in <code>lib/db.ts</code>. The next start
+adds only the new words. Words can also be added at any time through Claude (<code>add_items</code>).</p>
+
+<h2 id="rules">11. Rules that must hold</h2>
+<div class="rule">Every word has kana, romaji and English. Kanji is optional. Nothing is saved without English.</div>
+<div class="rule">The review log is append-only. Undo marks a line void; a word's state is always rebuilt by replaying its log.</div>
+<div class="rule">Hearing a word in passing never raises its status. Only a graded answer does.</div>
+<div class="rule">Skills are tracked separately: listen, read_kana, read_kanji, speak, write.</div>
+<div class="rule">Kanji, furigana, romaji and polite or plain form are display choices, never changes to stored data.</div>
+<div class="rule">Nothing answers without the token. With no token set, the app is open only on your own computer.</div>
+
+<footer>
+  Last updated 25 December 2026. When something important changes, update this page and add a note to
+  <code>docs/project-log.md</code>.
+</footer>
+
+</main>
+</body>
+</html>
