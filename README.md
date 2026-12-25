@@ -27,13 +27,7 @@ time, in any chat and with any assistant that speaks MCP, it would pick up exact
 
 That record is Langbrain.
 
-```mermaid
-flowchart LR
-  you((You)) -- triage, review --> app[Langbrain web app]
-  app <--> db[(Your language brain<br/>words · skills · every answer)]
-  ai[Claude or any MCP assistant] <-- MCP: read your level, log results --> db
-  you -- conversation at your level --> ai
-```
+![You sort and review words in the Langbrain app and chat with your AI chatbot at your level. Both read and write your language brain: the AI through MCP, which tells it your level and lets it log how you did.](docs/langbrain-diagram.svg)
 
 ## What a session looks like
 
