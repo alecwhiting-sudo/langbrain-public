@@ -5,4 +5,4 @@ other apps, notes on what is working and what is not, transcripts of sessions th
 
 - Plain text, CSV, Markdown and Word files are all fine.
 - Name files so the content is obvious, for example `duolingo-words-2026-12.csv`.
-- Never put the Langbrain token or any password in here, and keep personal files out of any public copy.
+- Never put the Langbrain token or any password in here. Nothing here except this README is published: `scripts/publish-public.sh` leaves it out of the public copy.

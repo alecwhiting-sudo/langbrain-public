@@ -3,10 +3,8 @@
 // Without it, it runs a local Postgres-in-a-file so the app works with no setup.
 import { SCHEMA } from "./schema";
 import { SEED_WORDS } from "@/data/seed-words";
-import { SEED_WORDS_2 } from "@/data/seed-words-2";
-import { SEED_WORDS_3 } from "@/data/seed-words-3";
 import { toRomaji } from "./romaji";
-import { inferVerbClass } from "./verbs";
+import { inferVerbClass, type VerbClass } from "./verbs";
 
 type Row = Record<string, unknown>;
 type Runner = {
@@ -67,12 +65,14 @@ const SEED_VERSION = 3;
 async function loadSeedWords(runner: Runner) {
   const { rows } = await runner.query("select seed_version from settings where id = 1");
   if ((rows[0].seed_version as number) >= SEED_VERSION) return;
-  // The rank decides triage order. The first two batches run 1 to 719 in list order.
-  // The Duolingo batch shares rank 209, which places it after the starter list and ahead of batch two.
-  const general = [...SEED_WORDS, ...SEED_WORDS_2].map((w, i) => ({ w, rank: i + 1, source: "seed" }));
-  const duolingo = SEED_WORDS_3.map((w) => ({ w, rank: SEED_WORDS.length, source: "duolingo" }));
+  // A new install starts with the 209-word starter list only, so the app works at once; learners then add
+  // their own words (add_items with front_of_triage gives rank 0, so they come first in Triage).
+  // The rank decides triage order: 1 to 209 in list order.
+  // Older versions also loaded SEED_WORDS_2 (510 more words, still used by the conjugation check) and
+  // Alec's own Duolingo words (now in context/); databases that already have them keep them.
+  const general = SEED_WORDS.map((w: [string, string, string, string, VerbClass?], i) => ({ w, rank: i + 1, source: "seed" }));
   const values: unknown[] = [];
-  const tuples = [...general, ...duolingo].map(({ w: [kanji, kana, english, pos, cls], rank, source }, i) => {
+  const tuples = general.map(({ w: [kanji, kana, english, pos, cls], rank, source }, i) => {
     const verbClass = cls ?? (pos === "verb" ? inferVerbClass(kana, kanji || null) : null);
     values.push(kanji || null, kana, toRomaji(kana), english, pos, rank, verbClass, source);
     const b = i * 8;

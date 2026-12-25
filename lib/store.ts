@@ -41,8 +41,10 @@ export type NewItem = {
   part_of_speech?: string | null; notes?: string | null; verb_class?: string | null;
 };
 
-export async function addItems(list: NewItem[], source: string) {
-  const added: Item[] = [], skipped: { kana: string; reason: string }[] = [];
+// With `front`, the words go to the front of the Triage queue: for a list the learner has already met,
+// such as their Duolingo words. A word already in the store that is not yet triaged moves to the front too.
+export async function addItems(list: NewItem[], source: string, front = false) {
+  const added: Item[] = [], skipped: { kana: string; reason: string }[] = [], moved: string[] = [];
   for (const raw of list) {
     const kana = (raw.kana ?? "").trim(), english = (raw.english ?? "").trim();
     const kanji = (raw.kanji ?? "").trim() || null;
@@ -59,14 +61,23 @@ export async function addItems(list: NewItem[], source: string) {
       verbClass = inferVerbClass(kana, kanji);
     }
     const rows = await query<Item>(
-      `insert into items as i (type, kanji, kana, romaji, english, part_of_speech, notes, first_source, verb_class)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing returning ${ITEM_COLS}`,
+      `insert into items as i (type, kanji, kana, romaji, english, part_of_speech, notes, first_source, verb_class, frequency_rank)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing returning ${ITEM_COLS}`,
       [raw.type ?? "word", kanji === kana ? null : kanji, kana, toRomaji(kana), english,
-       raw.part_of_speech ?? null, raw.notes ?? null, source, verbClass],
+       raw.part_of_speech ?? null, raw.notes ?? null, source, verbClass, front ? 0 : null],
     );
-    if (rows[0]) added.push(rows[0]); else skipped.push({ kana, reason: "already in the store" });
+    if (rows[0]) { added.push(rows[0]); continue; }
+    if (front) {
+      const bumped = await query(
+        `update items i set frequency_rank = 0
+         where i.kana = $1 and coalesce(i.kanji, '') = coalesce($2, '')
+           and not exists (select 1 from skill_states s where s.item_id = i.id and s.skill = 'listen')
+         returning i.id`, [kana, kanji === kana ? null : kanji]);
+      if (bumped.length) { moved.push(kana); continue; }
+    }
+    skipped.push({ kana, reason: "already in the store" });
   }
-  return { added, skipped };
+  return front ? { added, moved_to_front: moved, skipped } : { added, skipped };
 }
 
 export async function searchItems(q: string, limit = 20) {

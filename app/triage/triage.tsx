@@ -138,8 +138,10 @@ export function Triage() {
         <div className="word">
           <div className="kana" lang="ja">{loaded ? "おわり" : "…"}</div>
           {loaded && <p className="lead">Every word has a verdict. Nothing left to sort.</p>}
+          {loaded && <OwnWords />}
         </div>
       )}
+      {current && progress.done < 10 && <OwnWords />}
 
       <div className="dock">
         {current && (
@@ -167,5 +169,15 @@ export function Triage() {
         </div>
       </div>
     </main>
+  );
+}
+
+// New installs start with a small starter list. Words the learner has already met come in through an AI assistant.
+function OwnWords() {
+  return (
+    <p className="own-words">
+      Starter list only. To add your own words (a Duolingo export, a textbook list, flashcards), paste them into
+      Claude with Langbrain connected and ask it to add them to the front of Triage.
+    </p>
   );
 }

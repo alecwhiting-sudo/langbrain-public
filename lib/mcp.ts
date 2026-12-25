@@ -40,7 +40,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "add_items",
-    description: "Add new words or phrases. kana (hiragana or katakana only) and english are required; kanji is optional and should be left out for words normally written in kana. Verbs go in polite -masu form unless he asks otherwise. Romaji is generated automatically. Duplicates are skipped.",
+    description: "Add new words or phrases. kana (hiragana or katakana only) and english are required; kanji is optional and should be left out for words normally written in kana. Verbs go in polite -masu form unless he asks otherwise. Romaji is generated automatically. Duplicates are skipped. When he gives you a word list he has already met (a Duolingo export, a textbook list, flashcards), clean it first (drop sentence fragments and stray particles, add kana readings for kanji, put verbs in -masu form) and send it in batches with front_of_triage true, so those words come first in Triage.",
     inputSchema: obj({
       items: { type: "array", minItems: 1, maxItems: 50, items: obj({
         kana: { type: "string" }, english: { type: "string" }, kanji: { type: "string" },
@@ -49,8 +49,9 @@ export const TOOLS: Tool[] = [
         verb_class: { type: "string", enum: ["godan", "ichidan", "suru", "kuru"], description: "For verbs. Give it whenever you know it; noun+します verbs are suru." },
         notes: { type: "string" },
       }, ["kana", "english"]) },
+      front_of_triage: { type: "boolean", description: "Put these words at the front of the Triage queue. Words already in the store but not yet triaged move to the front too." },
     }, ["items"]),
-    run: (a, client) => store.addItems(a.items as store.NewItem[], client),
+    run: (a, client) => store.addItems(a.items as store.NewItem[], client, a.front_of_triage === true),
   },
   {
     name: "log_results",

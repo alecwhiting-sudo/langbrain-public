@@ -154,8 +154,9 @@ known on your phone is known to Claude too, and nothing gets out of step.</p>
   </div>
   <div class="card">
     <h3>Triage</h3>
-    <p>One word at a time: hear it, then Know, Half-know or New. It is a quick first sort of the built-in word
-    lists (starter words, a second batch, and your Duolingo words).</p>
+    <p>One word at a time: hear it, then Know, Half-know or New. A new install starts with a 209-word starter
+    list. Your own lists (your Duolingo words, a textbook list) come in through Claude and go to the front of the
+    queue. Your record also holds the older second batch and your Duolingo words.</p>
   </div>
   <div class="card">
     <h3>Review</h3>
@@ -260,6 +261,13 @@ tool list for a while, so tools must keep accepting older ways of being called.<
     <p>Pushing to <code>main</code> makes Vercel rebuild the live site automatically. On its first start the app
     brings the database up to date (new columns are only ever added), so existing words and history are kept.</p>
   </div>
+  <div class="card">
+    <h3>Public copy (MIT)</h3>
+    <p>This repository stays <strong>private</strong>: it holds your backups and your own material. A public copy,
+    <code>alecwhiting-sudo/langbrain-public</code>, shares the same code under the MIT licence, so anyone can use
+    it. <code>scripts/publish-public.sh</code> updates it with one new commit, leaving out <code>context/</code>, the
+    history and the backups, and stopping if it finds anything that looks like a secret.</p>
+  </div>
 </div>
 
 <h2 id="files">9. Where things live</h2>
@@ -279,9 +287,10 @@ tool list for a while, so tools must keep accepting older ways of being called.<
     <tr><td><code>lib/mcp.ts</code></td><td>The AI connector's tools</td></tr>
     <tr><td><code>lib/auth.ts</code></td><td>Sign-in with the single token</td></tr>
     <tr><td><code>lib/speech.ts</code></td><td>"Hear it": picks a Japanese voice and works round iPhone quirks</td></tr>
-    <tr><td><code>data/</code></td><td>Built-in word lists (two hand-written, one from Duolingo)</td></tr>
-    <tr><td><code>scripts/</code></td><td>Tests, verb check, backup and restore</td></tr>
-    <tr><td><code>context/</code></td><td>Your own material: word lists, exports, notes</td></tr>
+    <tr><td><code>data/</code></td><td>Built-in word lists: the 209-word starter list (loaded) and a second batch (used by the verb check)</td></tr>
+    <tr><td><code>scripts/</code></td><td>Tests, verb check, backup, restore, and publishing the public copy</td></tr>
+    <tr><td><code>context/</code></td><td>Your own material: word lists, exports, notes. Never published</td></tr>
+    <tr><td><code>LICENSE</code></td><td>The MIT licence the public copy is released under</td></tr>
     <tr><td><code>docs/project-log.md</code></td><td>Decisions, lessons and open items, newest at the bottom</td></tr>
     <tr><td><code>CLAUDE.md</code></td><td>Instructions for Claude Code when working on the project</td></tr>
   </tbody>
@@ -308,9 +317,15 @@ DATABASE_URL=… npm run restore -- ../langbrain-backup --yes</code></pre>
 <p>This <strong>replaces</strong> everything in the database with the backup, which is why it asks for
 <code>--yes</code>.</p>
 
-<h3>Add a batch of words</h3>
-<p>Add a list in <code>data/</code> and raise <code>SEED_VERSION</code> in <code>lib/db.ts</code>. The next start
-adds only the new words. Words can also be added at any time through Claude (<code>add_items</code>).</p>
+<h3>Add your own words</h3>
+<p>Paste a list (for example your Duolingo words) into Claude with Langbrain connected and say "add these to my
+Langbrain, at the front of Triage". Claude cleans it up and adds the words with <code>add_items</code>; they come
+first in Triage.</p>
+
+<h3>Update the public copy</h3>
+<pre><code>scripts/publish-public.sh          # check what would change
+scripts/publish-public.sh --push   # publish it</code></pre>
+<p>Commit your changes here first. Only ever publish through this script.</p>
 
 <h2 id="rules">11. Rules that must hold</h2>
 <div class="rule">Every word has kana, romaji and English. Kanji is optional. Nothing is saved without English.</div>

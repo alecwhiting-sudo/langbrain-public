@@ -10,5 +10,5 @@ export const GET = api(async (req) => {
 export const POST = api(async (req) => {
   const b = await body(req);
   if (!Array.isArray(b.items)) throw new InputError("send { items: [{ kana, english, kanji? }] }");
-  return addItems(b.items as NewItem[], clientName(req, "api"));
+  return addItems(b.items as NewItem[], clientName(req, "api"), b.front_of_triage === true);
 });

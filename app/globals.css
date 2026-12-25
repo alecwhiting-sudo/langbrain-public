@@ -144,3 +144,4 @@ h1 { font-size: 30px; line-height: 1.15; margin: 10px 0 6px; font-weight: 650; l
 .p-details summary { color: var(--quiet); cursor: pointer; padding: 6px 4px; }
 .silent-tip { font-size: 13.5px; color: var(--quiet); line-height: 1.45; max-width: 320px; margin: 4px auto 0; text-align: center; }
 .p-table .p-group th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); font-weight: 600; padding-top: 16px; border-bottom: 0; }
+.own-words { font-size: 13.5px; color: var(--quiet); line-height: 1.45; max-width: 340px; margin: 14px auto 0; text-align: center; }

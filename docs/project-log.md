@@ -130,3 +130,19 @@ Add to the bottom when something important changes.
   starts on 22 December 2026, so 7 days, 30 days and all time match for now. The table now has three groups:
   "Your record" (net change in known / half-known, Triage included), "Through practice", and "Activity"
   (Triage verdicts, answers in the app, answers with Claude). Checked against the 25 December backup.
+
+## 25 December 2026: public copy under MIT; bring your own words
+
+- Scanned all 30 commits on both branches: no secrets. Personal data that would have been exposed: the
+  `backups` branch (the whole database), Alec's email on commits, and the Duolingo exports.
+- So this repository stays private, and `alecwhiting-sudo/langbrain-public` is a public copy under MIT
+  (copyright alecwhiting-sudo): one clean commit, no history, no backups, no `context/` files, no-reply author.
+  `scripts/publish-public.sh` is the only way to update it (CLAUDE.md has the rules). New README with the hook:
+  "share your language brain with an AI, so it talks to you at your level".
+- New installs load only the 209-word starter list. Alec's Duolingo words moved out of shared code to
+  `context/duolingo-words-cleaned-2026-12.ts` (his database already has them; nothing is lost). The second batch
+  stays in `data/` for the verb check but is no longer loaded.
+- `add_items` has `front_of_triage`: a learner's own list (Duolingo export, textbook) goes first in Triage, and
+  untriaged words already in the store move up. The tool tells the assistant to clean the list first.
+  Duolingo has no export button; its word list is at duolingo.com/practice-hub/words and extensions such as
+  Hemiglot or Lingo Champion download it. The README and the Triage screen explain this.

@@ -3,14 +3,13 @@
 import assert from "node:assert/strict";
 import { SEED_WORDS } from "../data/seed-words";
 import { SEED_WORDS_2 } from "../data/seed-words-2";
-import { SEED_WORDS_3 } from "../data/seed-words-3";
 import { conjugate, inferVerbClass, type VerbClass } from "../lib/verbs";
 
 const KEYS = ["masu", "masen", "mashita", "masendeshita", "dict", "nai", "ta", "nakatta",
   "te", "teimasu", "tekudasai", "tai", "mashou", "you", "potential", "tara"];
 
 type Word = { kanji: string; kana: string; english: string; cls?: VerbClass };
-const words: Word[] = [...SEED_WORDS, ...SEED_WORDS_2, ...SEED_WORDS_3]
+const words: Word[] = [...SEED_WORDS, ...SEED_WORDS_2]
   .filter((w) => w[3] === "verb")
   .map(([kanji, kana, english, , cls]: [string, string, string, string, VerbClass?]) => ({ kanji, kana, english, cls }));
 

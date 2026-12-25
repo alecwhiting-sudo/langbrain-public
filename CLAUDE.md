@@ -26,9 +26,25 @@ Alec's own material (word lists, exports, notes) goes in `context/`.
 - `lib/mcp.ts` and `app/api/mcp/route.ts`: a small hand-written, stateless MCP server.
 - `lib/auth.ts`: single-user access. Every route goes through `api()` in `lib/http.ts`; every page
   checks `browserIsAuthorised()`.
-- `data/seed-words.ts`, `data/seed-words-2.ts`: built-in word lists, hand-written for this project.
-  `data/seed-words-3.ts`: words from Alec's Duolingo export, cleaned by hand.
-- `scripts/`: smoke test, verb conjugation check (`verbs-check.ts`, hand-written answers), backup, restore.
+- `data/seed-words.ts`: the 209-word starter list, the only list a new install loads. `data/seed-words-2.ts`:
+  510 more words, hand-written, no longer loaded (the conjugation check uses its verbs). Alec's database already
+  holds both, plus his own Duolingo words (`context/duolingo-words-cleaned-2026-12.ts`, reference only).
+  Learners add their own lists through `add_items` with `front_of_triage`, which puts them first in Triage.
+- `scripts/`: smoke test, verb conjugation check (`verbs-check.ts`, hand-written answers), backup, restore,
+  and `publish-public.sh` (see below).
+
+## The public copy (MIT)
+
+- This repository (`alecwhiting-sudo/Langbrain`) is private and is the source of truth: Vercel deploys from it,
+  and the nightly backup writes Alec's whole database to its `backups` branch.
+- A public copy, `alecwhiting-sudo/langbrain-public`, is released under the MIT licence (`LICENSE`, copyright
+  alecwhiting-sudo). It started on 25 December 2026 as one clean commit with no history.
+- Update it only when Alec asks, and only with `scripts/publish-public.sh` (run it without `--push` first to
+  check). Never push this repository's history or the `backups` branch to it, and never make this repository public.
+- Never put anything there from `context/` (Alec's own material) or any token, password, database address or
+  personal email. Commits to it use the GitHub no-reply address. The script checks all of this and stops if not.
+- Write code, comments and docs so they read well to strangers: the same files are published. Alec's personal
+  data belongs in the database or in `context/`, never in shared code (for example as a built-in word list).
 
 ## Rules that must hold
 

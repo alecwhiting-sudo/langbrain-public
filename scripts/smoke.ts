@@ -10,7 +10,7 @@ async function main() {
   assert.equal(first.items.length, 5);
   assert.equal(first.items[0].kana, "わたし");
   assert.equal(first.items[0].romaji, "watashi");
-  assert.ok(first.progress.total > 950);
+  assert.equal(first.progress.total, 209, "a new install starts with the starter list only");
 
   const [a, b, c] = first.items;
   await store.triageAnswer(a.id, "know");
@@ -69,6 +69,20 @@ async function main() {
   assert.equal(plainForm(study.added[0])!.kanji, "残業する");
   assert.equal(study.added[1].verb_class, "godan");
   assert.equal(conjugate(study.added[1])!.find((f) => f.key === "te")!.kanji, "磨いて");
+
+  // a list the learner has already met goes to the front of Triage; an untriaged word already there moves up
+  const queue = (await store.triageNext(1000)).items;
+  const late = queue[queue.length - 1];
+  const front = await store.addItems([
+    { kana: "ぺんぎん", english: "penguin" },
+    { kana: late.kana, kanji: late.kanji ?? undefined, english: late.english },
+    { kana: "わたし", kanji: "私", english: "I" },
+  ], "test", true);
+  assert.equal(front.added.length, 1);
+  assert.deepEqual((front as { moved_to_front: string[] }).moved_to_front, [late.kana]);
+  assert.equal(front.skipped.length, 1, "a word already triaged stays where it is");
+  const firstTwo = (await store.triageNext(2)).items.map((i) => i.kana).sort();
+  assert.deepEqual(firstTwo, ["ぺんぎん", late.kana].sort());
 
   const init = await handleRpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }, "t");
   assert.ok(JSON.stringify(init).includes("langbrain"));
