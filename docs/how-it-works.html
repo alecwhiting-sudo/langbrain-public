@@ -49,6 +49,7 @@
   svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--ink); }
   svg .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
   svg .hub { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+  svg .dashed { stroke-dasharray: 5 4; }
   svg .small { font-size: 12.5px; fill: var(--quiet); }
   svg .title { font-size: 15px; font-weight: 650; }
   svg .arrow { stroke: var(--quiet); stroke-width: 1.6; fill: none; marker-end: url(#tip); }
@@ -66,7 +67,7 @@
 
 <div class="mark">Langbrain</div>
 <h1>How it works</h1>
-<p class="lead">A reminder of how Langbrain fits together: what each part does, how a review travels from your
+<p class="lead">A plain-language guide to how Langbrain fits together, for its owner and for anyone running their own: what each part does, how a review travels from your
 phone to the database and back, and where to look when something needs changing.</p>
 
 <nav class="toc" aria-label="Contents">
@@ -86,13 +87,16 @@ phone to the database and back, and where to look when something needs changing.
 </nav>
 
 <h2 id="idea">1. The idea in one paragraph</h2>
-<p>Langbrain is a single, private record of the Japanese you know, half-know and are learning.
-<strong>The record is the product.</strong> The web app (Triage, Review) and AI assistants such as Claude are just
-different ways of looking at it and adding to it. They all go through the same set of rules, so a word marked
-known on your phone is known to Claude too, and nothing gets out of step.</p>
+<p>Language apps keep what you have learned locked inside them, and AI chatbots have no idea what level you are
+at, so they guess, talk over your head, and forget you when the chat ends. Langbrain turns that round:
+<strong>share your language brain with an AI, so it talks to you at exactly your level.</strong> Your language brain
+is a single, private record of the Japanese you know, half-know and are learning, and the record is the product.
+The web app (Triage, Review, Progress) and AI assistants such as Claude are just different ways of looking at it
+and adding to it. They all go through the same set of rules, so a word marked known on your phone is known to
+Claude too, and nothing gets out of step. The code is open for anyone to use (MIT); your record stays yours.</p>
 
 <h2 id="picture">2. The big picture</h2>
-<svg viewBox="0 0 720 400" role="img" aria-label="Diagram: your phone and Claude both talk to the Langbrain app on Vercel, which talks to the Neon database. GitHub holds the code, deploys to Vercel, and takes a nightly backup of the database.">
+<svg viewBox="0 0 720 450" role="img" aria-label="Diagram: your phone and Claude both talk to the Langbrain app on Vercel, which talks to the Neon database. The private GitHub repository holds the code, deploys to Vercel, and takes a nightly backup of the database. A publish script copies the code only to a public GitHub repository under the MIT licence.">
   <defs>
     <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" class="tipfill"/>
@@ -121,11 +125,22 @@ known on your phone is known to Claude too, and nothing gets out of step.</p>
   <text class="small" x="615" y="142" text-anchor="middle">Neon Postgres</text>
   <text class="small" x="615" y="162" text-anchor="middle">your words + every review</text>
 
-  <!-- github -->
-  <rect class="box" x="270" y="290" width="200" height="86" rx="12"/>
-  <text class="title" x="370" y="322" text-anchor="middle">GitHub</text>
-  <text class="small" x="370" y="344" text-anchor="middle">main: the code</text>
-  <text class="small" x="370" y="362" text-anchor="middle">backups: nightly copy</text>
+  <!-- github: private -->
+  <rect class="hub" x="270" y="290" width="200" height="104" rx="12"/>
+  <text class="title" x="370" y="318" text-anchor="middle">GitHub · private</text>
+  <text class="small" x="370" y="340" text-anchor="middle">main: the code</text>
+  <text class="small" x="370" y="358" text-anchor="middle">backups: nightly copy</text>
+  <text class="small" x="370" y="376" text-anchor="middle">context/: your material</text>
+
+  <!-- github: public -->
+  <rect class="box dashed" x="20" y="290" width="190" height="104" rx="12"/>
+  <text class="title" x="115" y="318" text-anchor="middle">GitHub · public</text>
+  <text class="small" x="115" y="340" text-anchor="middle">langbrain-public</text>
+  <text class="small" x="115" y="358" text-anchor="middle">same code, MIT licence</text>
+  <text class="small" x="115" y="376" text-anchor="middle">no backups, no context/</text>
+  <path class="arrow" d="M268,342 L214,342"/>
+  <text class="small" x="241" y="420" text-anchor="middle">publish-public.sh, only when you ask:</text>
+  <text class="small" x="241" y="437" text-anchor="middle">code only, one commit, checked for secrets</text>
 
   <!-- arrows -->
   <path class="arrow" d="M210,69 L268,100"/>
@@ -137,7 +152,10 @@ known on your phone is known to Claude too, and nothing gets out of step.</p>
   <text class="small" x="566" y="250" text-anchor="end">every night</text>
   <text class="small" x="566" y="266" text-anchor="end">copy of all tables</text>
 </svg>
-<p class="caption">Everything goes through the app. Neither your phone nor Claude talks to the database directly.</p>
+<p class="caption">Everything goes through the app. Neither your phone nor Claude talks to the database directly.
+The private repository is the working one: it deploys the site and keeps the backups and personal files. The
+public one is a copy of the code only. Nothing flows back from it, and anyone can fork it to run their own
+Langbrain, with their own private database.</p>
 
 <h2 id="parts">3. The parts</h2>
 <div class="grid">
@@ -156,7 +174,7 @@ known on your phone is known to Claude too, and nothing gets out of step.</p>
     <h3>Triage</h3>
     <p>One word at a time: hear it, then Know, Half-know or New. A new install starts with a 209-word starter
     list. Your own lists (your Duolingo words, a textbook list) come in through Claude and go to the front of the
-    queue. Your record also holds the older second batch and your Duolingo words.</p>
+    queue. (Databases set up before this also have a second batch of 510 words.)</p>
   </div>
   <div class="card">
     <h3>Review</h3>
@@ -262,11 +280,13 @@ tool list for a while, so tools must keep accepting older ways of being called.<
     brings the database up to date (new columns are only ever added), so existing words and history are kept.</p>
   </div>
   <div class="card">
-    <h3>Public copy (MIT)</h3>
-    <p>This repository stays <strong>private</strong>: it holds your backups and your own material. A public copy,
-    <code>alecwhiting-sudo/langbrain-public</code>, shares the same code under the MIT licence, so anyone can use
-    it. <code>scripts/publish-public.sh</code> updates it with one new commit, leaving out <code>context/</code>, the
-    history and the backups, and stopping if it finds anything that looks like a secret.</p>
+    <h3>Private and public repositories</h3>
+    <p>The working repository stays <strong>private</strong>, because the nightly backup writes the whole database to
+    it and <code>context/</code> holds personal files. The code is shared in a public copy,
+    <code>langbrain-public</code>, under the MIT licence. <code>scripts/publish-public.sh</code> updates it with one new
+    commit, leaving out <code>context/</code>, the history and the backups, and stopping if it finds anything that
+    looks like a secret. Running your own? Fork the public copy, keep your fork private if you switch on
+    backups, and connect your own database.</p>
   </div>
 </div>
 
