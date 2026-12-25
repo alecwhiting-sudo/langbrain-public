@@ -101,8 +101,25 @@ It cleans the list up (drops sentence fragments, adds kana readings for kanji, p
 Langbrain stores) and adds the words with `add_items`. Words already in your record are skipped, and
 starter words you haven't sorted yet move to the front.
 
-It is built for Japanese today, but the record (words, skills, an answer log, a scheduler) isn't specific to
-Japanese.
+## Use it for any language
+
+Langbrain started with Japanese because that's the language its author is learning: it was built to solve
+one learner's own problem. Fork it and make it yours, for whatever language you're learning. The idea isn't
+specific to Japanese: a record
+of your words, each skill tracked separately, an answer log, a scheduler, and an AI that reads your level before
+it speaks.
+
+Today the code is built around Japanese, so another language needs some changes. A coding agent such as
+Claude Code can make them if you point it at this list:
+
+- **Word fields:** every word needs kana, romaji and English (`lib/store.ts`, `lib/romaji.ts`, `lib/schema.ts`).
+  Swap these for what your language needs, for example the word, its pronunciation and English.
+- **Skills:** `read_kana` and `read_kanji` are Japanese. Keep listen, speak and write, and replace the rest.
+- **Verbs:** conjugation (`lib/verbs.ts`) is Japanese-only. Replace it, or switch the verb-forms list off.
+- **Voice:** "Hear it" asks the device for a Japanese voice (`lib/speech.ts`). Change the language code.
+- **Teaching rules:** `lib/guide.ts` tells the AI how to teach (in Japanese, with kana). Rewrite them for your
+  language and level.
+- **Starter list:** replace `data/seed-words.ts` with a couple of hundred common words in your language.
 
 ## Set up your own
 

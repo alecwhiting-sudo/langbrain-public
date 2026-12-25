@@ -342,6 +342,15 @@ DATABASE_URL=… npm run restore -- ../langbrain-backup --yes</code></pre>
 Langbrain, at the front of Triage". Claude cleans it up and adds the words with <code>add_items</code>; they come
 first in Triage.</p>
 
+<h3>Adapt it for another language</h3>
+<p>Langbrain started with Japanese because it was built to solve its author's own problem. Anyone can fork the
+public copy and use it for any language they are learning. The idea (your words, each
+skill tracked separately, an answer log, a scheduler, an AI that reads your level) is not Japanese-specific, but
+the code is today. A coding agent can make the changes: word fields (kana and romaji in <code>lib/store.ts</code>,
+<code>lib/romaji.ts</code>, <code>lib/schema.ts</code>), the reading skills, verb conjugation
+(<code>lib/verbs.ts</code>), the voice's language (<code>lib/speech.ts</code>), the teaching rules
+(<code>lib/guide.ts</code>) and the starter list (<code>data/seed-words.ts</code>). The README lists them.</p>
+
 <h3>Update the public copy</h3>
 <pre><code>scripts/publish-public.sh          # check what would change
 scripts/publish-public.sh --push   # publish it</code></pre>
