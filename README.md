@@ -35,9 +35,13 @@ You tell Claude "let's practise Japanese". Before writing a word it calls `get_f
 `get_vocabulary`, and gets your known and half-known words plus a set of teaching rules. Then:
 
 > **Claude:** きのう なにを たべましたか。
+>
 > **You:** What did you eat yesterday?
+>
 > **Claude:** Right: "What did you eat yesterday?"
+>
 > **You:** next
+>
 > **Claude:** ともだちと えいがを みたいです。
 
 One short sentence at a time, built from your words, with English only after you answer (so it works with
